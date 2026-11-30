@@ -29,3 +29,20 @@ struct LoadResult {
 LoadResult open_file(const std::string& path, std::deque<Activity>& list_of_activities, std::vector<Session>& list_of_sessions);
 
 SaveStatus write_in_file(const std::vector<Session>& list_of_sessions, const std::string& path);
+
+enum class ActiveSessionStatus{
+    NoFile,
+    Unfinished,
+    CannotReadLine,
+};
+
+struct ActiveSessionResult{
+    ActiveSessionStatus  active_session_st;
+    std::string activity_name;
+    long long start_time;
+};
+
+ActiveSessionResult open_active_session(const std::string& path);
+
+
+SaveStatus create_active_session(const std::string& path, const std::string& activity_name, long long start_time);
