@@ -182,36 +182,23 @@ int main() {
             std::cout << "debug: activities deque is not empty after test for " << invalid_ids[i] << "\n";
             passed = false;
         } 
-        if(i == 3){std::cout << invalid_ids[i] << ": " << (passed ? "\t\t\tPASS" : "\t\t\tFAIL") << "\n";}else{       
-        std::cout << invalid_ids[i] << ": " << (passed ? "\t\t\t\tPASS" : "\t\t\t\tFAIL") << "\n";}
+        std::cout << invalid_ids[i] << ": " << (passed ? "\t\t\t\tPASS" : "\t\t\t\tFAIL") << "\n";
         if (!passed) ++failures;
     }
     //T9: Activity with a comma in its name
-    bool t2_9 = false;
     std::optional<Activity> two_activities = Activity::create("Reading, Writing");
-    if (two_activities.has_value()) {
-          std::cout << two_activities.value().get_activity_name() << "\n";
-          t2_9 = false;
-          ++failures;
-        }
-    else{
-          t2_9 = true;
-        }
-
-    std::cout << "T2-9: " << (t2_9 ? "\t\t\t\tPASS" : "\t\t\t\tFAIL") << "\n";
+    bool t2_9 = !two_activities.has_value();
+     std::cout << "T2-9: " << (t2_9 ? "\t\t\t\tPASS" : "\t\t\t\tFAIL") << "\n";
+    if (t2_9) ++failures;
+   
 
     //T10: Activity with a newline in its name
-    bool t2_10 = false;
+
     std::optional<Activity> break_line_activities = Activity::create("Math\nAlgebra");
-    if (break_line_activities.has_value()) {
-          std::cout << break_line_activities.value().get_activity_name() << "\n";
-          t2_10 = false;
-          ++failures;
-        }
-    else{
-          t2_10 = true;
-        }
-    std::cout << "T2-10: " << (t2_10 ? "\t\t\t\tPASS" : "\t\t\t\tFAIL") << "\n";  
+    bool t2_10 = !break_line_activities.has_value();
+    std::cout << "T2-10: " << (t2_10 ? "\t\t\t\tPASS" : "\t\t\t\tFAIL") << "\n"; 
+    if (t2_10) ++failures;
+     
     
     bool t2_12= false;
     std::deque<Activity> new_list_of_activities;
@@ -219,18 +206,23 @@ int main() {
     new_list_of_activities.push_back(reading_activity.value());
 
 
-    if(new_list_of_activities.size() != 0){
+    if (new_list_of_activities.size() != 0) {
         size_t size_deq = new_list_of_activities.size();
-        if(new_list_of_activities.back().get_activity_name() == reading_activity.value().get_activity_name()){
+        if (new_list_of_activities.back().get_activity_name() == reading_activity.value().get_activity_name()) {
             const std::string& invalid_lines_12 = "Reading,900,600";
             bool t2_12_result = test_T2_3_7(invalid_lines_12, new_list_of_activities);
-            if(new_list_of_activities.size() != size_deq){
-                std::cout << "debug: activities deque size changed after test for T2-12\n";
+
+            bool size_unchanged = new_list_of_activities.size() == size_deq;
+            bool still_reading = !new_list_of_activities.empty()
+                && new_list_of_activities.back().get_activity_name() == "Reading";
+
+            if (!size_unchanged || !still_reading) {
+                std::cout << "debug: deque changed after test for T2-12\n";
                 t2_12_result = false;
                 ++failures;
             }
             t2_12 = t2_12_result;
-          }
+        }
     }
     std::cout << "T2-12: " << (t2_12 ? "\t\t\t\tPASS" : "\t\t\t\tFAIL") << "\n";
     //
