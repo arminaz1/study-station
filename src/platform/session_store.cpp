@@ -1,4 +1,4 @@
-#include "platform/session_store.hpp"
+
 #include <deque>
 #include <filesystem>
 #include <fstream>
@@ -9,6 +9,7 @@
 #include "core/activity.hpp"
 #include "core/session.hpp"
 #include "core/session_line.hpp"
+#include "platform/session_store.hpp"
 
 
 LoadResult open_file(const std::string& path, std::deque<Activity>& list_of_activities, std::vector<Session>& list_of_sessions){
