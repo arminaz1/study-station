@@ -46,3 +46,5 @@ ActiveSessionResult open_active_session(const std::string& path);
 
 
 SaveStatus create_active_session(const std::string& path, const std::string& activity_name, long long start_time);
+
+bool remove_active_session(const std::string& path);

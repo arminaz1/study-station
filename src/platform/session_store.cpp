@@ -1,4 +1,5 @@
 
+
 #include <deque>
 #include <filesystem>
 #include <fstream>
@@ -91,7 +92,7 @@ ActiveSessionResult open_active_session(const std::string& path){
     bool path_check = std::filesystem::exists(path);
     std::ifstream file;
     std::string line;
-    size_t first_comma;
+    size_t first_comma{};
     if(!path_check){
         active_session_result.active_session_st  = ActiveSessionStatus::NoFile;
         return active_session_result;
@@ -165,4 +166,14 @@ SaveStatus create_active_session(const std::string& path, const std::string& act
     }
 
     return SaveStatus::OK;
+}
+
+bool remove_active_session(const std::string& path){
+    std::error_code ec;
+    std::filesystem::remove(path, ec);
+    if (ec) {
+        return false;
+    } 
+    return true;
+
 }
