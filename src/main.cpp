@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 #include <charconv>
+#include <optional>
 #include "core/activity.hpp"
 #include "core/session.hpp"
 #include "platform/session_store.hpp"
@@ -11,7 +12,7 @@ int main(){
     std::vector<Session> list_of_sessions{};
     std::deque<Activity> list_of_activities;
     const std::string session_csv_path = "sessions.csv";
-    LoadResult loaded_csv_file = open_file(session_csv_path, list_of_activities, list_of_sessions);
+    // LoadResult loaded_csv_file = open_file(session_csv_path, list_of_activities, list_of_sessions);
     const std::string active_session_csv_path = "active_session.csv";
 
     ActiveSessionResult loaded_active_csv_file = open_active_session(active_session_csv_path);
@@ -73,7 +74,7 @@ int main(){
         return 1;
     }
 
-    std::cout << "Enter End Time:\t";
+    std::cout << "Enter End Time: \t";
     std::string end_time_string;
     getline(std::cin, end_time_string);
     long long end_time{};
@@ -91,6 +92,7 @@ int main(){
       return 1;
     }
 
+        LoadResult loaded_csv_file = open_file(session_csv_path, list_of_activities, list_of_sessions);
     switch (loaded_csv_file.status){
       case LoadStatus::OK:
         std::cout << "Loaded " << list_of_sessions.size() << " session(s) from " << session_csv_path << ".\n";
@@ -107,6 +109,15 @@ int main(){
                   << " is cut off and was ignored: " << loaded_csv_file.line << "\n";
         break;
     }
+
+    
+    list_of_activities.push_back(reading_activity.value());
+    Activity* reading_activity_in_deq = &list_of_activities.back();
+    std::optional<Session> reading_session = Session::create(reading_activity_in_deq,start_time, end_time);
+    if(reading_session.has_value()){
+      list_of_sessions.push_back(reading_session.value());
+    }
+
 
 
     SaveStatus save_csv_file = write_in_file(list_of_sessions, session_csv_path);
