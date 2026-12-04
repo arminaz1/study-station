@@ -1,3 +1,50 @@
+## v0.2: CSV save/load, power-loss-safe save, unfinished-session record
+
+**What it does**
+- Loads `sessions.csv` at startup. A missing or empty file gives an empty list, not an error.
+- One session is one line: `name,start,end`. Every loaded line goes through `Activity::create` and `Session::create`, so the v0.1 rules apply to files too.
+- Saves all sessions by writing `sessions.csv.tmp` first and renaming it over `sessions.csv`, so the file is never half written.
+- Writes `active_session.csv` (`name,start`) when a session starts and removes it after a successful save. At startup, an existing record is reported and discarded.
+- A last line without a newline is ignored and reported. A bad line in the middle stops the load and reports its line number and text.
+- main() reads name, start and end from the console. Sessions with the same activity name share one Activity.
+- Errors go to `std::cerr`, and the program exits with code 1.
+- `tests/test_v02` has 20 checks (T2-1 to T2-20). All pass under the sanitizer build.
+
+**Design decisions**
+- A file cannot hold a pointer, so each line stores the activity name. Activities live in a `std::deque` (element addresses stay stable when it grows), Sessions live in a `std::vector`, and main() owns both. The deque is declared first, so it is destroyed last.
+- Sessions with the same name share one Activity: find it by name, or add it. If the new Session is rejected, the Activity that was just added is removed again.
+- Names may not contain a comma, CR or LF. The rule lives in `Activity::create`, in core. Spaces are allowed.
+- Load and save return status values (`LoadResult`, `SaveStatus`, `ActiveSessionStatus`) instead of a bare bool, so main() can tell the failures apart. main() uses a `switch` without `default`, so the compiler warns about a missing case.
+- A bad line in the middle stops the load with an error. It is never accepted silently.
+- Rename errors are returned through `std::error_code`, not exceptions.
+- All file code is in `src/platform`. The line-to-session conversion in core only takes and returns plain strings.
+- File paths are passed as parameters, not global variables.
+- An unfinished session is discarded at startup, because its end time is unknown.
+- Numbers are read strictly with `std::from_chars`. `12abc` is now rejected, which was a known limit in v0.1.
+
+**What it does not do yet**
+- No weekly plan or study status (v0.3).
+- No presence detection, no hardware.
+- No test framework yet (Catch2 arrives in v0.9) and no fixed-capacity storage (v0.8).
+- No quoting for commas in names.
+
+**Known limits**
+- Flush and rename do not guarantee that the data reached the disk after a real power cut. The flash version in v1.4 deals with this.
+- A last line without a newline is dropped even if its text looks complete.
+- Names are not trimmed, and they are case-sensitive: "Reading" and "reading" are different Activities.
+- A bad line is reported but not repaired or kept.
+- A failed save can leave `sessions.csv.tmp` behind.
+
+**What I learned**
+- Reading and writing files with `std::ifstream` and `std::ofstream`, and how the end-of-file flag shows a cut-off last line.
+- The temp-file-then-rename pattern, and `std::filesystem::rename` with `std::error_code`.
+- Status enums with `enum class`, and `switch` without `default`.
+- `std::deque` versus `std::vector`: which one keeps element addresses stable.
+- Validating input before writing it, and reusing one rule instead of copying it.
+- Writing round-trip tests, and using a helper that writes test files.
+- GDB basics: `break`, `run`, `print`, `bt`, `finish`, `info locals`, and why uninitialized values look random.
+
+
 ## v0.1: Activity and Session, console only
 
 **What it does**

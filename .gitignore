@@ -49,3 +49,13 @@ compile.txt
 study_app
 study_app.exe
 study-station/
+
+active_session.csv
+test_t2_15.csv
+test_t2_15.empty_file.csv
+
+sessions.csv
+tests/test_v02/test_t2_14_empty_file.csv
+
+
+
