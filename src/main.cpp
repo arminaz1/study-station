@@ -31,6 +31,25 @@ int main(){
     
     }
 
+    
+    LoadResult loaded_csv_file = open_file(session_csv_path, list_of_activities, list_of_sessions);
+    switch (loaded_csv_file.status){
+      case LoadStatus::OK:
+        std::cout << "Loaded " << list_of_sessions.size() << " session(s) from " << session_csv_path << ".\n";
+        break;
+      case LoadStatus::CannotOpen:
+        std::cerr << "Error: cannot open " << session_csv_path << ".\n";
+        return 1;
+      case LoadStatus::MalformedLine:
+        std::cerr << "Error: malformed line " << loaded_csv_file.line_number << " in "
+                  << session_csv_path << ": " << loaded_csv_file.line << "\n";
+        return 1;
+      case LoadStatus::CutOffLine:
+        std::cout << "Warning: last line " << loaded_csv_file.line_number << " of " << session_csv_path
+                  << " is cut off and was ignored: " << loaded_csv_file.line << "\n";
+        break;
+    }
+
    
     std::string activity_name;
     std::cout<< "Enter Activity Name: \t";
@@ -60,7 +79,7 @@ int main(){
 
     switch (create_active_session_file){
       case SaveStatus::OK:
-        std::cout << "Saved: " << activity_name<< "," << start_time << " in" << active_session_csv_path << ".\n";
+        std::cout << "Saved: " << activity_name<< ", " << start_time << " in " << active_session_csv_path << ".\n";
         break;
       case SaveStatus::CannotCreateTemp:
         std::cerr << "Error: cannot create " << active_session_csv_path << ".tmp.\n";
@@ -73,6 +92,7 @@ int main(){
                   << ".tmp. " << active_session_csv_path << " is unchanged.\n";
         return 1;
     }
+
 
     std::cout << "Enter End Time: \t";
     std::string end_time_string;
@@ -92,33 +112,44 @@ int main(){
       return 1;
     }
 
-        LoadResult loaded_csv_file = open_file(session_csv_path, list_of_activities, list_of_sessions);
-    switch (loaded_csv_file.status){
-      case LoadStatus::OK:
-        std::cout << "Loaded " << list_of_sessions.size() << " session(s) from " << session_csv_path << ".\n";
-        break;
-      case LoadStatus::CannotOpen:
-        std::cerr << "Error: cannot open " << session_csv_path << ".\n";
-        return 1;
-      case LoadStatus::MalformedLine:
-        std::cerr << "Error: malformed line " << loaded_csv_file.line_number << " in "
-                  << session_csv_path << ": " << loaded_csv_file.line << "\n";
-        return 1;
-      case LoadStatus::CutOffLine:
-        std::cout << "Warning: last line " << loaded_csv_file.line_number << " of " << session_csv_path
-                  << " is cut off and was ignored: " << loaded_csv_file.line << "\n";
-        break;
-    }
 
+    const Activity* activity_ptr = nullptr;
+		bool new_activity_added = false;
+
+		for(const Activity& activity_iter : list_of_activities)  {
+      std::cout << "Before:"<< activity_iter.get_activity_name() << "\n";
+			if(activity_iter.get_activity_name() == activity_name){
+				 activity_ptr = &activity_iter;
+					//  break;
+								}
+		}
+    if(activity_ptr == nullptr){
+       new_activity_added = true;
+       list_of_activities.push_back(reading_activity.value());
+       activity_ptr = &list_of_activities.back();}
+
+    std::optional<Session> reading_session = Session::create(activity_ptr,start_time, end_time);
+		if(reading_session.has_value()){
+			list_of_sessions.push_back(reading_session.value());
+    }else if(new_activity_added == true){
+			list_of_activities.pop_back();
+			std::cerr << "Cannot Create the Session" << "\n";
+      return 1;
+		}else{
+			std::cerr << "Cannot Create the Session" << "\n";
+			return 1;        
+		}
+   
+    for(const Activity& activity_iter : list_of_activities)  {
+      std::cout << "After:"<< activity_iter.get_activity_name() << "\n";
+		}
     
-    list_of_activities.push_back(reading_activity.value());
-    Activity* reading_activity_in_deq = &list_of_activities.back();
-    std::optional<Session> reading_session = Session::create(reading_activity_in_deq,start_time, end_time);
     if(reading_session.has_value()){
-      list_of_sessions.push_back(reading_session.value());
+      
+    }else{
+      std::cerr << "Error: Session cannot created" << ".\n";
+      return 1;
     }
-
-
 
     SaveStatus save_csv_file = write_in_file(list_of_sessions, session_csv_path);
 
