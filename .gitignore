@@ -57,5 +57,12 @@ test_t2_15.empty_file.csv
 sessions.csv
 tests/test_v02/test_t2_14_empty_file.csv
 
+*.csv
+active_session*
+study_gdb.exe
+test_v02
+test_v02.exe
+test_v03
+test_v03.exe
 
 
