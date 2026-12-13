@@ -64,5 +64,8 @@ test_v02
 test_v02.exe
 test_v03
 test_v03.exe
+*.exe
+
+.vscode/
 
 
