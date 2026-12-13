@@ -1,3 +1,38 @@
+## v0.3: Weekly plan vs actual, totals, study status
+
+**What it does**
+- Compares a weekly plan (seconds planned per activity) with the actual time from the sessions of one week, and shows one table: activity, planned, actual, a total line, an unplanned line.
+- Gives one study status: Green (actual is at least 80% of planned), Yellow (at least 50%), Red (below 50%), or NoPlan (nothing planned).
+- main() asks for the plan entries at start, validates them, builds the report and prints the table and the status.
+
+**Design decisions**
+- A session belongs entirely to the week in which it starts. The week is the window from the week start up to, but not including, week start + 604800 seconds. Sessions are never split.
+- One status rule: total actual time on planned activities against total planned time. Unplanned time is shown on its own line and does not change the status.
+- The thresholds are named integer constants, and the comparison is done in integers (actual * 100 against planned * percent), so no floating-point rounding. Exactly 80% is Green and exactly 50% is Yellow.
+- A total planned time of 0 gives NoPlan, so the status function never divides by zero.
+- A planned activity with no sessions still gets a row, with actual 0.
+- The plan logic is in src/core and takes values and returns values. All console input and output is in main().
+- The core trusts the plan. main() rejects empty or invalid names, negative planned time and duplicate names.
+
+**What it does not do yet**
+- The plan is not saved. It is typed in at every start.
+- No menu: the plan entries and the sessions are entered in a fixed order.
+- No presence detection, no hardware.
+
+**Known limits**
+- The status compares against the full-week plan, so early in the week it is Red until enough time is done.
+- The thresholds are fixed constants.
+- A session that crosses a week boundary counts in the week where it starts.
+- Times above 10^12 seconds and more than 10 000 sessions are not supported and not checked.
+- The exactly-80% boundary has no test of its own.
+
+**What I learned**
+- Splitting data (plan entries, report rows, totals) into small structs, and keeping the functions free of printing.
+- Integer arithmetic for percentages, and why the order of the operations matters for overflow.
+- A switch over an enum without default, so the compiler warns about a missing case.
+- Formatting a console table with setw, left and right.
+- Reviewing my own code: debug prints, dead code, calling the same function twice.
+
 ## v0.2: CSV save/load, power-loss-safe save, unfinished-session record
 
 **What it does**
