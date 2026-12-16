@@ -1,3 +1,40 @@
+## v0.4: Presence pipeline with hysteresis and debounce
+
+**What it does**
+- Turns a fake distance reading into evidence: Present, Absent or Unknown. A distance outside 0 to 4000 mm is Unknown.
+- Decides whether the desk is in use (Present or Absent) from a stream of readings. A change needs the opposite evidence to last 2000 ms to become Present, and 10000 ms to become Absent.
+- Rejects a reading whose timestamp is earlier than the last accepted one (OutOfOrder).
+- Accepts equal timestamps.
+
+**Design decisions**
+- Hysteresis: the limits depend on the current state. While Absent, up to 1000 mm is Present. While Present, up to 1200 mm stays Present. The dead band between the two limits never starts a change.
+- Debounce by time, not by count: the tracker subtracts timestamps. A reading arriving later than the start restarts nothing. Opposite evidence that matches the state again clears the pending change.
+- Unknown readings change nothing, and they do not clear a pending change. They are still accepted and update the last timestamp.
+- Time is only a number in each reading. The tracker never reads a clock and never waits, so tests jump in time with one call.
+- The tracker keeps three things between calls: the state, the start of a pending change, and the last accepted timestamp. Both optional values use `std::optional`, so "empty" is explicit and needs no flag.
+- The core uses only values and returns values: no printing, no files, no heap, no `std::string`.
+- Thresholds are `constexpr int` in `presence.cpp`, so the tests check the table values, not the code's constants.
+
+**What it does not do yet**
+- No sensor. Readings are supplied by the tests only.
+- The tracker is not connected to study sessions or to `main()`.
+- No device health state (v0.10): Unknown readings do not yet count as a fault.
+- No fusion of several sources.
+
+**Known limits**
+- A long run of Unknown readings does not cancel a pending change. The change completes on the first valid reading after the gap.
+- The state changes only when a reading arrives. If readings stop, the state stays as it was.
+- The five constants are placeholders, not tuned on a real sensor.
+- Timestamps and distances above 10^12 are not supported and not checked.
+
+**What I learned**
+- A class with state: the state lives in members, and each call to `update` changes it. Two trackers never share memory.
+- Hysteresis and debounce, and why they need different protections: a noisy value needs two limits, a short change needs a time.
+- Chained comparisons (`a <= b <= c`) do not mean what they look like in C++, so each range check uses `&&`.
+- A test that checks the wrong data fails for the wrong reason. Check the test's inputs before the code.
+- `std::optional` for a value that may be missing, and `.value()` only after `has_value()`.
+- Debugging with prints in the test, not the core, so the core stays clean.
+
 ## v0.3: Weekly plan vs actual, totals, study status
 
 **What it does**
