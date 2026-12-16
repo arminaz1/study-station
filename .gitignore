@@ -67,5 +67,9 @@ test_v03.exe
 *.exe
 
 .vscode/
+main backup.cpp
+
+/test_v04
+test_v04.exe
 
 
