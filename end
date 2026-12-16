@@ -1,0 +1,22 @@
+[35mtests/test_v04/test_T4_12.cpp[m[36m:[m[32m2[m[36m:[m#include <[1;31miostream[m>
+[35mtests/test_v04/test_v04.cpp[m[36m:[m[32m1[m[36m:[m#include <[1;31miostream[m>
+[35mtests/test_v04/test_v04.cpp[m[36m:[m[32m32[m[36m:[m    std::[1;31mcout[m << "T4-1: " << (t4_1 ? "\t\tPASS" : "\t\tFAIL") << "\n";
+[35mtests/test_v04/test_v04.cpp[m[36m:[m[32m38[m[36m:[m    std::[1;31mcout[m << "T4-2: " << (t4_2 ? "\t\tPASS" : "\t\tFAIL") << "\n";
+[35mtests/test_v04/test_v04.cpp[m[36m:[m[32m44[m[36m:[m    std::[1;31mcout[m << "T4-3: " << (t4_3 ? "\t\tPASS" : "\t\tFAIL") << "\n";
+[35mtests/test_v04/test_v04.cpp[m[36m:[m[32m51[m[36m:[m    std::[1;31mcout[m << "T4-4: " << (t4_4 ? "\t\tPASS" : "\t\tFAIL") << "\n";
+[35mtests/test_v04/test_v04.cpp[m[36m:[m[32m57[m[36m:[m    std::[1;31mcout[m << "T4-5: " << (t4_5 ? "\t\tPASS" : "\t\tFAIL") << "\n";
+[35mtests/test_v04/test_v04.cpp[m[36m:[m[32m64[m[36m:[m    std::[1;31mcout[m << "T4-6: " << (t4_6 ? "\t\tPASS" : "\t\tFAIL") << "\n";
+[35mtests/test_v04/test_v04.cpp[m[36m:[m[32m70[m[36m:[m    std::[1;31mcout[m << "T4-7: " << (t4_7 ? "\t\tPASS" : "\t\tFAIL") << "\n";
+[35mtests/test_v04/test_v04.cpp[m[36m:[m[32m76[m[36m:[m    std::[1;31mcout[m << "T4-8: " << (t4_8 ? "\t\tPASS" : "\t\tFAIL") << "\n";
+[35mtests/test_v04/test_v04.cpp[m[36m:[m[32m82[m[36m:[m    std::[1;31mcout[m << "T4-9: " << (t4_9 ? "\t\tPASS" : "\t\tFAIL") << "\n";
+[35mtests/test_v04/test_v04.cpp[m[36m:[m[32m88[m[36m:[m    std::[1;31mcout[m << "T4-10: " << (t4_10 ? "\t\tPASS" : "\t\tFAIL") << "\n";
+[35mtests/test_v04/test_v04.cpp[m[36m:[m[32m94[m[36m:[m    std::[1;31mcout[m << "T4-11: " << (t4_11 ? "\t\tPASS" : "\t\tFAIL") << "\n";
+[35mtests/test_v04/test_v04.cpp[m[36m:[m[32m101[m[36m:[m    std::[1;31mcout[m << "T4-12: " << (t4_12 ? "\t\tPASS" : "\t\tFAIL") << "\n";
+[35mtests/test_v04/test_v04.cpp[m[36m:[m[32m107[m[36m:[m    std::[1;31mcout[m << "T4-13: " << (t4_13 ? "\t\tPASS" : "\t\tFAIL") << "\n";
+[35mtests/test_v04/test_v04.cpp[m[36m:[m[32m114[m[36m:[m    std::[1;31mcout[m << "T4-14: " << (t4_14 ? "\t\tPASS" : "\t\tFAIL") << "\n";
+[35mtests/test_v04/test_v04.cpp[m[36m:[m[32m121[m[36m:[m    std::[1;31mcout[m << "T4-15: " << (t4_15 ? "\t\tPASS" : "\t\tFAIL") << "\n";
+[35mtests/test_v04/test_v04.cpp[m[36m:[m[32m128[m[36m:[m    std::[1;31mcout[m << "T4-16: " << (t4_16 ? "\t\tPASS" : "\t\tFAIL") << "\n";
+[35mtests/test_v04/test_v04.cpp[m[36m:[m[32m134[m[36m:[m    std::[1;31mcout[m << "T4-17: " << (t4_17 ? "\t\tPASS" : "\t\tFAIL") << "\n";
+[35mtests/test_v04/test_v04.cpp[m[36m:[m[32m140[m[36m:[m    std::[1;31mcout[m << "T4-18: " << (t4_18 ? "\t\tPASS" : "\t\tFAIL") << "\n";
+[35mtests/test_v04/test_v04.cpp[m[36m:[m[32m146[m[36m:[m    std::[1;31mcout[m << "T4-19: " << (t4_19 ? "\t\tPASS" : "\t\tFAIL") << "\n";
+[35mtests/test_v04/test_v04.cpp[m[36m:[m[32m150[m[36m:[m    std::[1;31mcout[m << (failures == 0 ? pass_text : "Some tests \t\tFAILED\n");

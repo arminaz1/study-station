@@ -47,8 +47,11 @@ PresenceState PresenceTracker::state() const{
 
 
 UpdateStatus PresenceTracker::update(const DistanceReading& reading){
+
     if(m_last_timestamp.has_value() && reading.timestamp_ms < m_last_timestamp.value()){
+        
         return UpdateStatus::OutOfOrder;
+
     }
     m_last_timestamp = reading.timestamp_ms;
     
@@ -58,20 +61,20 @@ UpdateStatus PresenceTracker::update(const DistanceReading& reading){
         return UpdateStatus::Accepted;
     }
     
-    if(new_state == Evidence::Present && state() == PresenceState::Present 
-        || new_state == Evidence::Absent && state() == PresenceState::Absent){
+    if((new_state == Evidence::Present && state() == PresenceState::Present )
+        || (new_state == Evidence::Absent && state() == PresenceState::Absent)){
         m_pending_start = std::nullopt;
         return UpdateStatus::Accepted;
     }
 
-    if(!m_pending_start.has_value()){        
+    if(!m_pending_start.has_value()){
         m_pending_start = reading.timestamp_ms;
         return UpdateStatus::Accepted;
     }
    
 
     if(state() == PresenceState::Absent && (reading.timestamp_ms - m_pending_start.value()) >= kPresentDebounceMs)
-    {
+    {   
         m_pending_start = std::nullopt;
         m_presence_state = PresenceState::Present;
         return UpdateStatus::Accepted;
