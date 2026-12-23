@@ -1,19 +1,14 @@
-
-
-#include <deque>
 #include <filesystem>
 #include <fstream>
 #include <charconv>
 #include <optional>
-#include <vector>
 #include <system_error>
-#include "core/activity.hpp"
-#include "core/session.hpp"
 #include "core/session_line.hpp"
-#include "platform/session_store.hpp"
+#include "session_store.hpp"
+#include "core/session_log.hpp"
 
 
-LoadResult open_file(const std::string& path, std::deque<Activity>& list_of_activities, std::vector<Session>& list_of_sessions){
+LoadResult open_file(const std::string& path, SessionLog& log){
     LoadResult file_read_result;
     file_read_result.status = LoadStatus::OK;
     bool path_check = std::filesystem::exists(path);
@@ -29,47 +24,43 @@ LoadResult open_file(const std::string& path, std::deque<Activity>& list_of_acti
     } else {
         file_read_result.status = LoadStatus::OK;
     }
-    if(file_read_result.status == LoadStatus::OK){
 
-        std::optional<Session> load_session_line{};
+    if(file_read_result.status == LoadStatus::OK){
+        
+        bool load_session_line = false;
+        
         while(std::getline(file, file_read_result.line)){
             file_read_result.line_number += 1;
-            load_session_line = line_to_session(file_read_result.line, list_of_activities);
             if(file.eof())
-                {
+            {
                     file_read_result.status = LoadStatus::CutOffLine;
                     return file_read_result;
-                }
-            if(load_session_line.has_value()){
-                    list_of_sessions.push_back(load_session_line.value());
             }
-            else if(!load_session_line.has_value() ){
+
+            load_session_line = line_to_session(file_read_result.line, log);
+            
+            if(!load_session_line){
                     file_read_result.status = LoadStatus::MalformedLine;
                     return file_read_result;
             }
-            
-
         }
     }
-
 
     return file_read_result;
 }
 
-SaveStatus write_in_file(const std::vector<Session>& list_of_sessions, const std::string& path){
+SaveStatus write_in_file(const SessionLog& log, const std::string& path){
     std::string tmp_path = path + ".tmp";
     std::ofstream write_file(tmp_path);
 
     
     if(write_file){
-        for(size_t i = 0; i < list_of_sessions.size() ; i++){
-            write_file << session_to_line(list_of_sessions.at(i)) << "\n";
-
+        for(size_t i = 0; i < log.session_count() ; i++){
+            write_file << session_to_line(log.sessions().at(i)) << "\n";
         }
         if (!write_file.flush()) {
 
             return SaveStatus::WriteFailed;
-
         }
         write_file.close();
         std::error_code ec;
@@ -78,6 +69,7 @@ SaveStatus write_in_file(const std::vector<Session>& list_of_sessions, const std
 
         return SaveStatus::RenameFailed;
         }
+
     }else if (!write_file){
 
         return SaveStatus::CannotCreateTemp;    

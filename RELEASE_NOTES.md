@@ -1,3 +1,40 @@
+## v0.5: Ownership with SessionLog, unique_ptr, Rule of 5
+
+**What it does**
+- Puts all activities and sessions in one class, `SessionLog`, which owns them.
+- `find_or_create` returns the activity for a name, creating it if needed. `add_session` finds or creates the activity, adds the session, and removes a newly created activity again if the session is rejected.
+- Console input, the CSV loader and the report all go through the same `add_session`.
+- A cut-off last line in `sessions.csv` is detected before it is parsed, so it never enters the log.
+- The output, file format and exit codes are the same as in v0.4 (checked by running both versions on the same input).
+
+**Design decisions**
+- `std::vector<std::unique_ptr<Activity>>` owns each activity on the heap. Its address stays the same when the vector grows, so the sessions' raw pointers stay valid. A plain `std::vector<Activity>` moves the activities on growth and leaves the sessions pointing at freed memory (shown by AddressSanitizer in T5-4).
+- Sessions hold raw pointers as non-owning observers. The compiler cannot check that a session outlives its log, so this is a contract.
+- Copy constructor and copy assignment are deleted. A copy would need to clone every activity and redirect every session pointer, and this stage does not need that.
+- Move constructor and move assignment are written by hand, both `noexcept`. They clear the source, sessions before activities, so the source is empty and reusable. Move assignment also handles self-assignment.
+- The default constructor is declared explicitly, because declaring the move operations would otherwise stop the compiler from generating it.
+- `Activity` and `Session` need no custom special member functions (Rule of 0).
+
+**What it does not do yet**
+- No shared ownership, no fixed-capacity storage (v0.8).
+- The presence tracker from v0.4 is not connected to `SessionLog`.
+- The plan is still typed in at each start and not stored.
+
+**Known limits**
+- Both vectors and the `unique_ptr` allocations use the heap.
+- Raw observers can dangle if they outlive their log. The compiler does not catch this.
+- Activities are only removed by the rollback in `add_session`.
+- Some output quirks are the same as in v0.4 and were kept on purpose: `Unplanned` is printed under the Actual column, and the status is `NoPlan` when nothing is planned.
+
+**What I learned**
+- Ownership is a design decision: who creates an object, who deletes it, and who only looks at it.
+- A `unique_ptr` deletes its object automatically and cannot be copied, so ownership moves with `std::move`.
+- A raw pointer into a vector is only safe while the vector does not reallocate. A pointer to a heap object owned by a `unique_ptr` stays valid.
+- The Rule of 5: when a class owns a resource, decide copy and move explicitly. Declaring any of them removes the compiler's default constructor.
+- `noexcept` is a promise that a function does not throw, and containers rely on it when moving.
+- A rollback needs both facts before it runs: the activity was new, and the session was rejected.
+- AddressSanitizer on Windows checks use-after-free but not leaks. LeakSanitizer needs Linux.
+
 ## v0.4: Presence pipeline with hysteresis and debounce
 
 **What it does**

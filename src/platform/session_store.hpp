@@ -4,6 +4,7 @@
 #include <vector>
 #include "core/activity.hpp"
 #include "core/session.hpp"
+#include "core/session_log.hpp"
 enum class LoadStatus {
     OK,
     CannotOpen,
@@ -26,9 +27,9 @@ struct LoadResult {
 };
 
 
-LoadResult open_file(const std::string& path, std::deque<Activity>& list_of_activities, std::vector<Session>& list_of_sessions);
+LoadResult open_file(const std::string& path, SessionLog& log);
 
-SaveStatus write_in_file(const std::vector<Session>& list_of_sessions, const std::string& path);
+SaveStatus write_in_file(const SessionLog& log, const std::string& path);
 
 enum class ActiveSessionStatus{
     NoFile,

@@ -1,4 +1,3 @@
-#include <deque>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -9,14 +8,15 @@
 #include "core/session.hpp"
 #include "platform/session_store.hpp"
 #include "core/plan.hpp"
+#include "core/session_log.hpp"
 
 constexpr int kNameWidth = 12;
 constexpr int kNumberWidth = 10;
 
 
 int main(){
-    std::vector<Session> list_of_sessions{};
-    std::deque<Activity> list_of_activities;
+    SessionLog log_a;
+    
     const std::string session_csv_path = "sessions.csv";
     
     const std::string active_session_csv_path = "active_session.csv";
@@ -38,10 +38,10 @@ int main(){
     }
 
     
-    LoadResult loaded_csv_file = open_file(session_csv_path, list_of_activities, list_of_sessions);
+    LoadResult loaded_csv_file = open_file(session_csv_path, log_a);
     switch (loaded_csv_file.status){
       case LoadStatus::OK:
-        std::cout << "Loaded " << list_of_sessions.size() << " session(s) from " << session_csv_path << ".\n";
+        std::cout << "Loaded " << log_a.session_count() << " session(s) from " << session_csv_path << ".\n";
         break;
       case LoadStatus::CannotOpen:
         std::cerr << "Error: cannot open " << session_csv_path << ".\n";
@@ -102,8 +102,8 @@ int main(){
     std::string activity_name;
     std::cout<< "Enter Activity Name: \t";
     getline(std::cin, activity_name);
-    std::optional<Activity> new_activity = Activity::create(activity_name);
-    if(!new_activity.has_value()){
+
+    if(!Activity::create(activity_name)){
       std::cerr << "Error: activity name cannot create " << activity_name << ".\n";
       return 1;
     }
@@ -123,7 +123,6 @@ int main(){
 						return 1;
 				}
     
-    // std::optional<Activity> new_activity = Activity::create(activity_name);
     SaveStatus create_active_session_file = create_active_session(active_session_csv_path, activity_name, start_time);
 
     switch (create_active_session_file){
@@ -134,12 +133,14 @@ int main(){
         std::cerr << "Error: cannot create " << active_session_csv_path << ".tmp.\n";
         return 1;
       case SaveStatus::RenameFailed:
-        std::cerr << "Error: writing " << active_session_csv_path << " failed. " << active_session_csv_path<< " is unchanged.\n";
-        return 1;
-      case SaveStatus::WriteFailed:
         std::cerr << "Error: cannot replace " << active_session_csv_path << ".tmp with " << active_session_csv_path
                   << ".tmp. " << active_session_csv_path << " is unchanged.\n";
         return 1;
+        
+      case SaveStatus::WriteFailed:
+        std::cerr << "Error: writing " << active_session_csv_path << " failed. " << active_session_csv_path<< " is unchanged.\n";
+        return 1;
+
     }
 
 
@@ -161,32 +162,15 @@ int main(){
       return 1;
     }
 
-
-    const Activity* activity_ptr = nullptr;
-		bool new_activity_added = false;
-
-
-    if(activity_ptr == nullptr){
-       new_activity_added = true;
-       list_of_activities.push_back(new_activity.value());
-       activity_ptr = &list_of_activities.back();}
-
-    std::optional<Session> new_session = Session::create(activity_ptr,start_time, end_time);
-		if(new_session.has_value()){
-			list_of_sessions.push_back(new_session.value());
-    }else if(new_activity_added == true){
-			list_of_activities.pop_back();
-			std::cerr << "Cannot Create the Session" << "\n";
+    bool create_session = log_a.add_session(activity_name, start_time, end_time);
+    if(!create_session){
+      std::cerr << "Cannot Create the Session" << "\n";
       return 1;
-		}else{
-			std::cerr << "Cannot Create the Session" << "\n";
-			return 1;        
-		}
+    }
 
 
-
-    std::vector<ActivityReport> activity_report = build_report(list_of_plan_entry, list_of_sessions, 0);
-    long long unplanned = unplanned_duration_seconds(list_of_plan_entry, list_of_sessions, 0);
+    std::vector<ActivityReport> activity_report = build_report(list_of_plan_entry, log_a.sessions(), 0);
+    long long unplanned = unplanned_duration_seconds(list_of_plan_entry, log_a.sessions(), 0);
 
     Totals total_planned = compute_totals(activity_report, unplanned);
     StudyStatus study_status = report_study_status(total_planned);
@@ -227,21 +211,21 @@ int main(){
     std::cout<<std::endl;
 
 
-    SaveStatus save_csv_file = write_in_file(list_of_sessions, session_csv_path);
+    SaveStatus save_csv_file = write_in_file(log_a, session_csv_path);
 
     switch (save_csv_file){
       case SaveStatus::OK:
-        std::cout << "Saved " << list_of_sessions.size() << " session(s) to " << session_csv_path << ".\n";
+        std::cout << "Saved " << log_a.session_count() << " session(s) to " << session_csv_path << ".\n";
         break;
       case SaveStatus::CannotCreateTemp:
         std::cerr << "Error: cannot create " << session_csv_path << ".tmp.\n";
         return 1;
       case SaveStatus::RenameFailed:
-        std::cerr << "Error: writing " << session_csv_path << " failed. " << session_csv_path << " is unchanged.\n";
-        return 1;
-      case SaveStatus::WriteFailed:
         std::cerr << "Error: cannot replace " << session_csv_path << ".tmp with " << session_csv_path
-                  << ".tmp. " << session_csv_path << " is unchanged.\n";
+                  << ".tmp. " << session_csv_path << " is unchanged.\n";        
+        
+      case SaveStatus::WriteFailed:
+        std::cerr << "Error: writing " << session_csv_path << " failed. " << session_csv_path << " is unchanged.\n";
         return 1;
     }
 

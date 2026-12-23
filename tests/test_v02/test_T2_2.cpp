@@ -1,18 +1,15 @@
 #include <iostream>
 #include <string>
+#include "core/session_line.hpp"
+#include <optional>
 #include "core/activity.hpp"
 #include "core/session.hpp"
-#include "core/session_line.hpp"
 
-bool test_T2_2(const Session& session){
-    std::string result = session_to_line(session);
-    if (result.empty()) {
-        std::cout << "debug: session_to_line() returned empty string\n";
-        return false;
-    }
-    if (result != "Reading,0,1500") {
-        std::cout << "debug: session_to_line() returned unexpected value: " << result << "\n";
-        return false;
-    }
-    return true;
+bool test_T2_2(){
+    const std::optional<Activity> activity = Activity::create("Reading");
+    std::optional<Session> session = Session::create(&activity.value(), 0, 1500);
+    std::string result = session_to_line(session.value());
+    bool check_1 = !result.empty();
+    bool check_2 = result == "Reading,0,1500";
+    return check_1 && check_2;
 }

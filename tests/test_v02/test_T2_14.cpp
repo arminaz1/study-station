@@ -1,20 +1,16 @@
-#include <iostream>
-#include <deque>
-#include <optional>
 #include <string>
-#include "core/activity.hpp"
-#include "core/session.hpp"
 #include "core/session_line.hpp"
 #include "platform/session_store.hpp"
+#include "core/session_log.hpp"
 
-bool test_T2_14(LoadResult file) {
-    std::vector<Session> list_of_sessions{};
-    std::deque<Activity> list_of_activies{};
+bool test_T2_14() {
+    LoadResult file{};
+    SessionLog log;
     std::string path = "test_t2_14_emty_file.csv";
-    file = open_file(path, list_of_activies, list_of_sessions);
-    if(file.status != LoadStatus::OK || list_of_activies.size() != 0 || list_of_sessions.size() != 0){
-        return false;
-        }
+    file = open_file(path, log);
+    bool check_1 = file.status == LoadStatus::OK;
+    bool check_2 = log.activity_count() == 0;
+    bool check_3 = log.session_count() == 0;
 
-    return true;
+    return check_1 && check_2 && check_3;
 }
