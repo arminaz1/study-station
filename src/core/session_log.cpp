@@ -29,10 +29,10 @@ SessionLog& SessionLog::operator=(SessionLog&& other) noexcept
 }
 
 
-const Activity* SessionLog::find_or_create(const std::string& name){
+std::shared_ptr<const Activity> SessionLog::find_or_create(const std::string& name){
     for(size_t i = 0; i < m_activities.size(); ++i){
         if(name == m_activities.at(i)->get_activity_name()){
-            return m_activities.at(i).get();
+            return m_activities.at(i);
         }
     }
     std::optional<Activity> new_activity = Activity::create(name);
@@ -40,22 +40,22 @@ const Activity* SessionLog::find_or_create(const std::string& name){
         return nullptr;
     }
 
-	m_activities.push_back(std::make_unique<Activity>(new_activity.value()));
-    // std::unique_ptr<Activity> temp = std::make_unique<Activity>(new_activity.value());
+	m_activities.push_back(std::make_shared<Activity>(std::move(new_activity.value())));
+    // std::unique_ptr<Activity> temp = std::make_shared<Activity>(new_activity.value());
 	// m_activities.push_back(std::move(temp));
     
-	return m_activities.back().get();
+	return m_activities.back();
 }
     
 
 bool SessionLog::add_session(const std::string& activity_name, long long start_time, long long end_time){
     size_t vector_activity_size = m_activities.size();
-	const Activity* activity_ptr = find_or_create(activity_name);
+	std::shared_ptr<const Activity> activity_ptr = find_or_create(activity_name);
 	if(activity_ptr == nullptr){
 		return false;
 	}
 	bool new_activity_added = m_activities.size() != vector_activity_size;
-	std::optional<Session> new_session = Session::create(activity_ptr, start_time, end_time);
+	std::optional<Session> new_session = Session::create(std::move(activity_ptr), start_time, end_time);
 	
 	if(new_activity_added && !new_session.has_value()){
 		m_activities.pop_back();

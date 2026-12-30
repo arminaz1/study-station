@@ -2,8 +2,8 @@
 /*T5-2 new log; find_or_create("Reading") twice	| both calls return the same pointer, activity count 11*/
 bool test_T5_2() {
     SessionLog new_log;
-    const Activity* ptr_activity = new_log.find_or_create("Reading");
-    const Activity* ptr_activity_2 = new_log.find_or_create("Reading");
+    std::shared_ptr<const Activity> ptr_activity = new_log.find_or_create("Reading");
+    std::shared_ptr<const Activity> ptr_activity_2 = new_log.find_or_create("Reading");
     
     bool check_1  = ptr_activity != nullptr;
     bool check_4 = ptr_activity_2 != nullptr;
