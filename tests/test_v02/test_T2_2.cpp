@@ -7,7 +7,9 @@
 
 bool test_T2_2(){
     const std::optional<Activity> activity = Activity::create("Reading");
-    std::optional<Session> session = Session::create(&activity.value(), 0, 1500);
+    if(!activity.has_value()){return false;}
+    std::shared_ptr<Activity> activity_ptr = std::make_shared<Activity>(activity.value());
+    std::optional<Session> session = Session::create(activity_ptr, 0, 1500);
     std::string result = session_to_line(session.value());
     bool check_1 = !result.empty();
     bool check_2 = result == "Reading,0,1500";

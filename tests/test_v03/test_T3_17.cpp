@@ -15,17 +15,14 @@
 bool test_T3_17() {
     std::vector<Session> list_of_sessions{};
     std::optional<Session> session_reading_1 = std::nullopt;
-    // std::optional<Session> session_writing_1 = std::nullopt;
     std::optional<Activity> activity_reading = Activity::create("Reading");
-    // std::optional<Activity> activity_writing = Activity::create("Writing");
     if(!activity_reading.has_value()){return false;};
-    // if(!activity_writing.has_value()){return false;};
-    session_reading_1 = Session::create(&activity_reading.value(), 100, 100);
-    // session_writing_1 = Session::create(&activity_writing.value(), 720000, 730000);
+        std::shared_ptr<Activity> activity_1_ptr = std::make_shared<Activity>(activity_reading.value());
+    session_reading_1 = Session::create(activity_1_ptr, 100, 100);
+
     
     if(session_reading_1.has_value()){
         list_of_sessions.push_back(session_reading_1.value());
-        // list_of_sessions.push_back(session_writing_1.value());
     }else{return false;};
     
     

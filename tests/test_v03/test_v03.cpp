@@ -7,8 +7,7 @@
 #include <fstream>
 #include "core/activity.hpp"
 #include "core/session.hpp"
-// #include "core/session_line.hpp"
-// #include "platform/session_store.hpp"
+
 #include "core/plan.hpp"
 
 bool test_T3_1();

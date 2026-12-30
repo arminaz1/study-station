@@ -17,8 +17,9 @@ bool test_T3_1() {
     std::optional<Session> session_reading_2 = std::nullopt;
     std::optional<Activity> activity_reading = Activity::create("Reading");
     if(activity_reading.has_value()){
-        session_reading_1 = Session::create(&activity_reading.value(), 0, 3600);
-        session_reading_2 = Session::create(&activity_reading.value(), 0, 3600);
+        std::shared_ptr<Activity> activity_1_ptr = std::make_shared<Activity>(activity_reading.value());
+        session_reading_1 = Session::create(activity_1_ptr, 0, 3600);
+        session_reading_2 = Session::create(activity_1_ptr, 0, 3600);
     }else{return false;};
     
     if(session_reading_1.has_value() && session_reading_2.has_value()){

@@ -17,11 +17,14 @@ bool test_T3_4() {
     std::optional<Session> session_reading_1 = std::nullopt;
     std::optional<Session> session_reading_2 = std::nullopt;
     std::optional<Activity> activity_reading = Activity::create("Reading");
-    std::optional<Activity> writing_reading = Activity::create("Writing");
     if(!activity_reading.has_value()){return false;};
+    std::optional<Activity> writing_reading = Activity::create("Writing");
     if(!writing_reading.has_value()){return false;};
-    session_reading_1 = Session::create(&activity_reading.value(), 604800, 608400);
-    session_reading_2 = Session::create(&writing_reading.value(), 604800, 604800);
+    std::shared_ptr<Activity> activity_1_ptr = std::make_shared<Activity>(activity_reading.value());
+    session_reading_1 = Session::create(activity_1_ptr, 604800, 608400);
+    std::shared_ptr<Activity> activity_2_ptr = std::make_shared<Activity>(writing_reading.value());
+    session_reading_2 = Session::create(activity_2_ptr, 604800, 604800);
+
     
     if(session_reading_1.has_value() && session_reading_2.has_value()){
         list_of_sessions.push_back(session_reading_1.value());
